@@ -1,0 +1,24 @@
+name: Compilar Luces
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  wgt:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/deps/nacl-sdk
+            ${{ runner.temp }}/deps/python2
+          key: nacl-${{ hashFiles('scripts/install-nacl-sdk.sh') }}
+      - run: pip install cryptography==45.0.7
+      - run: bash scripts/compilar.sh "1.0.${{ github.run_number }}"
+      - run: gh release create "v1.0.${{ github.run_number }}" salida/Luces.wgt --target "$GITHUB_SHA" --title "Luces 1.0.${{ github.run_number }}" --notes "App para la TV."
+        env:
+          GH_TOKEN: ${{ github.token }}
