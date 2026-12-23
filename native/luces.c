@@ -71,6 +71,7 @@ int luces_orden(const char *o) {
         const char *coma = strchr(o + 5, ','); struct in_addr a, b;
         if (coma && !leer_ip(o + 5, (size_t)(coma - o - 5), &a) && !leer_ip(coma + 1, strlen(coma + 1), &b)) {
             g_recordada = a; g_propia = b; g_activa = bien = 1;
+            g_fase = "buscando"; g_rebuscar = 1; /* al volver de otra app, la conexion de antes ya no sirve */
             if (!g_hilo) { pthread_t h; if (!pthread_create(&h, NULL, trabajo, NULL)) { pthread_detach(h); g_hilo = 1; } else g_activa = bien = 0; }
         }
     }
@@ -164,7 +165,8 @@ static void anotar(struct in_addr ip, const char *modelo) {
     pthread_mutex_unlock(&g_llave);
 }
 static void fase(const char *f) { pthread_mutex_lock(&g_llave); g_fase = f; pthread_mutex_unlock(&g_llave); }
-static int activa(void) { int v; pthread_mutex_lock(&g_llave); v = g_activa; pthread_mutex_unlock(&g_llave); return v; }
+/* Falso tambien cuando hay que empezar de nuevo. */
+static int activa(void) { int v; pthread_mutex_lock(&g_llave); v = g_activa && !g_rebuscar; pthread_mutex_unlock(&g_llave); return v; }
 
 /* Busqueda normal y, si nadie responde, pregunta a cada direccion de la red:
  * algunos routers no pasan la busqueda del cable al Wi-Fi. */
@@ -182,6 +184,7 @@ static int buscar(int fd) {
         for (fin = ahora() + 1.2; ahora() < fin; ) {
             int que = recibir(fd, 200, &de, modelo, &e);
             if (que == 1) anotar(de, modelo); else if (que == 2) anotar(de, "");
+            if (que && fin > ahora() + .5) fin = ahora() + .5; /* las demas contestan casi a la vez */
         }
         pthread_mutex_lock(&g_llave); cuantas = g_cuantas; pthread_mutex_unlock(&g_llave);
     }
@@ -189,10 +192,13 @@ static int buscar(int fd) {
 }
 static void devolver(int fd, struct in_addr ip, const estado_t *e) {
     char m[160];
-    modo_zonas(fd, ip, 0); usleep(120000);
-    if (!(e->kelvin || e->r || e->g || e->b)) return;
+    const unsigned char no = 0; int i, color = e->kelvin || e->r || e->g || e->b;
     snprintf(m, sizeof(m), "{\"msg\":{\"cmd\":\"colorwc\",\"data\":{\"color\":{\"r\":%d,\"g\":%d,\"b\":%d},\"colorTemInKelvin\":%d}}}", e->r, e->g, e->b, e->kelvin);
-    enviar(fd, ip, P_LUZ, m);
+    /* Dos veces: UDP puede perder una, y la TV puede congelar la app enseguida. */
+    for (i = 0; i < 2; ++i) {
+        enviar_zonas(fd, ip, 0xB1, &no, 1); usleep(i ? 100000 : 40000);
+        if (color) enviar(fd, ip, P_LUZ, m);
+    }
 }
 /* Atiende una luz hasta que se pierda, se cambie por otra o se salga. */
 static void atender(int fd, int ciego) {
@@ -259,8 +265,11 @@ static void atender(int fd, int ciego) {
     if (zonas && on) devolver(fd, ip, &antes);
 }
 static int abrir(int puerto) {
-    struct sockaddr_in a; unsigned int ttl = 2; int fd = socket(AF_INET, SOCK_DGRAM, 0);
+    struct sockaddr_in a; unsigned int ttl = 2; int si = 1, fd = socket(AF_INET, SOCK_DGRAM, 0);
     if (fd < 0) return -1;
+    /* Compartido con AirTizen: las respuestas le llegan a la ultima que lo abre,
+     * aunque la TV haya congelado a la otra sin dejarla cerrar. */
+    (void)setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &si, sizeof(si));
     memset(&a, 0, sizeof(a)); a.sin_family = AF_INET; a.sin_port = htons((unsigned short)puerto); a.sin_addr.s_addr = htonl(INADDR_ANY);
     if (bind(fd, (struct sockaddr *)&a, sizeof(a))) { close(fd); return -1; }
     (void)setsockopt(fd, IPPROTO_IP, IP_MULTICAST_TTL, &ttl, sizeof(ttl));
@@ -285,7 +294,7 @@ static void *trabajo(void *nada) {
         if (cuantas) atender(fd, ciego);
         else if (activa()) {
             fase("ninguna");
-            for (i = 0; i < 40 && activa(); ++i) { int r; pthread_mutex_lock(&g_llave); r = g_rebuscar; pthread_mutex_unlock(&g_llave); if (r) break; usleep(200000); }
+            for (i = 0; i < 40 && activa(); ++i) usleep(200000);
         }
         close(fd); /* deja libre el puerto para otras apps */
     }
