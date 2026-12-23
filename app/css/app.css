@@ -1,0 +1,56 @@
+/* Pantalla para TV de 2017 (Chromium 47): sin variables CSS, filtros ni grid.
+ * Todo lo que tiene color es una tira de luz; lo demas es gris y blanco. */
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; width:1920px; height:1080px; overflow:hidden; background:#1b1e23; color:#f1f2f4;
+  font-family:"SamsungOneUI","SamsungOne","Tizen Sans","Helvetica Neue",Arial,sans-serif; }
+button { font-family:inherit; border:0; margin:0; padding:0; color:inherit; background:none; }
+button:focus, div:focus { outline:none; }
+.oculto { display:none !important; }
+
+/* La tira y lo que ilumina en la pared. */
+#tira { position:absolute; left:0; top:0; width:1920px; height:26px; }
+#tira i { position:absolute; top:0; width:192px; height:26px; background:#000; }
+#reflejo { position:absolute; left:0; top:0; width:1920px; height:430px; }
+#sombra { position:absolute; left:0; top:0; width:1920px; height:430px;
+  background:linear-gradient(180deg,rgba(27,30,35,.28) 0%,rgba(27,30,35,.72) 38%,rgba(27,30,35,.95) 74%,#1b1e23 100%); }
+
+#cabeza { position:absolute; left:96px; top:88px; width:1240px; }
+#titulo { margin:0; font-size:64px; line-height:76px; font-weight:600; letter-spacing:-1px; }
+#nota { margin:6px 0 0; font-size:28px; line-height:38px; color:#d3d6db; }
+.mando { height:88px; border-radius:44px; font-size:32px; font-weight:600; background:#f1f2f4; color:#1b1e23; }
+#energia { position:absolute; right:96px; top:98px; width:300px; }
+.mando:focus { box-shadow:0 0 0 6px #1b1e23,0 0 0 12px #fff; }
+
+/* Cada efecto es una tira con su nombre. */
+#efectos { position:absolute; left:96px; top:290px; width:936px; }
+.efecto { position:relative; display:block; width:936px; height:72px; margin-bottom:4px; border-radius:12px; text-align:left; font-size:31px; line-height:72px; padding-left:28px; }
+.efecto i { position:absolute; right:28px; top:27px; width:560px; height:18px; border-radius:9px; opacity:.8; }
+.efecto.activo { font-weight:600; background:#30353d; }
+.efecto.activo i { opacity:1; }
+.efecto:focus { background:#f1f2f4; color:#1b1e23; }
+.efecto:focus i { opacity:1; }
+
+#ajustes { position:absolute; left:1128px; top:290px; width:696px; }
+#ajustes h2 { margin:0 0 14px; font-size:28px; line-height:40px; font-weight:400; color:#aeb4bd; }
+.color { float:left; width:336px; height:72px; margin:0 24px 4px 0; padding:0 24px; border-radius:12px; font-size:26px; line-height:40px; text-align:left; }
+.color:nth-child(2n) { margin-right:0; }
+.color i { display:block; width:288px; height:12px; border-radius:6px; }
+.color span { display:block; height:44px; line-height:46px; }
+.color.activo { background:#30353d; font-weight:600; }
+.color:focus { background:#f1f2f4; color:#1b1e23; }
+#colores.propios .color { opacity:.35; }
+#colores.propios .color:focus { opacity:1; }
+#colores:after { content:""; display:block; clear:both; }
+
+.medida { position:relative; width:696px; height:72px; margin-top:10px; padding-left:24px; border-radius:12px; font-size:28px; line-height:72px; }
+#velocidad { margin-top:26px; }
+.medida .barras { position:absolute; left:216px; top:27px; width:456px; height:18px; }
+.medida .barras i { float:left; height:18px; margin-right:6px; border-radius:4px; background:#454b55; }
+.medida .barras i.si { background:#f1f2f4; }
+.medida:focus { background:#f1f2f4; color:#1b1e23; }
+.medida:focus .barras i { background:#c3c7cd; }
+.medida:focus .barras i.si { background:#1b1e23; }
+.medida.quieta { opacity:.35; }
+#otra { width:696px; height:64px; margin-top:22px; font-size:26px; background:#30353d; color:#f1f2f4; }
+#otra:focus { background:#f1f2f4; color:#1b1e23; box-shadow:none; }
+#modulo { position:absolute; left:0; top:0; width:1px; height:1px; }

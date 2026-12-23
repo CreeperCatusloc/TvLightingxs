@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'self'">
+  <title>Luces</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <canvas id="reflejo" width="10" height="1"></canvas>
+  <div id="sombra"></div>
+  <div id="tira" aria-hidden="true"></div>
+
+  <div id="cabeza">
+    <h1 id="titulo">Buscando tu luz</h1>
+    <p id="nota"></p>
+  </div>
+  <button id="energia" class="mando">Prender</button>
+
+  <div id="efectos" role="listbox" aria-label="Efectos"></div>
+  <div id="ajustes">
+    <h2 id="titulo-colores">Colores</h2>
+    <div id="colores" role="listbox" aria-label="Colores"></div>
+    <div class="medida" id="velocidad" tabindex="0" role="slider" aria-label="Velocidad"><span class="nombre">Velocidad</span><span class="barras"></span></div>
+    <div class="medida" id="brillo" tabindex="0" role="slider" aria-label="Brillo"><span class="nombre">Brillo</span><span class="barras"></span></div>
+    <button id="otra" class="mando oculto">Usar otra luz</button>
+  </div>
+  <div id="modulo"></div>
+  <script src="js/motor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
